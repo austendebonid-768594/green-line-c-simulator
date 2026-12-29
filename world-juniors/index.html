@@ -7,7 +7,7 @@
 <style>
 :root{--navy:#f5f8fc;--panel:#ffffff;--panel2:#eef4fb;--ice:#172b45;--muted:#667b94;--blue:#176fc1;--red:#c93448;--gold:#986300;--line:#d8e2ee}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#f8fbff 0%,#edf3f9 100%);color:var(--ice);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/IIHF_text_logo_(2025).svg');background-repeat:no-repeat;background-position:center 46%;background-size:min(78vw,900px) auto;opacity:.035;filter:grayscale(1)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(ellipse at center,#dceeff 0%,transparent 65%);background-repeat:no-repeat;background-position:center 46%;background-size:min(78vw,900px) auto;opacity:.22}
 a{color:inherit}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
 header{position:sticky;top:0;z-index:5;background:#ffffffed;border-bottom:1px solid #dce5ef;backdrop-filter:blur(16px)}
 .nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.04em}.brandmark{width:35px;height:35px;border-radius:10px;background:linear-gradient(145deg,#176fc1,#8fcaff);color:white;display:grid;place-items:center;font-weight:1000;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em}.navlinks{display:flex;gap:8px}.navlinks a{font-size:13px;text-decoration:none;color:#526982;padding:9px 13px;border-radius:9px}.navlinks a:hover{background:#edf4fb;color:#17395c}
@@ -108,7 +108,7 @@ function renderLiveGames(list,updated){
 async function refreshIIHF(){
  const note=document.querySelector('#scores .section-head p');
  try{
-  const response=await fetch(IIHF_FEED+'/GetLatestScoresState/'+IIHF_EVENT_ID,{cache:'no-store'});
+  const controller=new AbortController();\n  const timeout=setTimeout(()=>controller.abort(),4500);\n  const response=await fetch(IIHF_FEED+'/GetLatestScoresState/'+IIHF_EVENT_ID,{cache:'no-store',signal:controller.signal});\n  clearTimeout(timeout);
   if(!response.ok)throw new Error('IIHF feed returned HTTP '+response.status);
   const data=await response.json();
   const list=Array.isArray(data)?data:(data.Games||data.games||data.Scores||data.scores||(data.GameId?[data]:[]));
