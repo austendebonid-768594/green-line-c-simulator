@@ -67,13 +67,21 @@ const games=[
 ['Tue, Jan 5','8:30 PM','Gold medal game','WSF','🏒','Gold medal game','WSF','🏒','Gold medal','Edmonton','','upcoming']
 ];
 const root=document.getElementById('schedule-list');
+function oneHourEarlier(value){
+ const [clock,period]=value.split(' ');
+ let [hour,minute]=clock.split(':').map(Number);
+ let total=(hour%12)+(period==='PM'?12:0);
+ total=(total*60+minute-60+1440)%1440;
+ const h=Math.floor(total/60),m=total%60;
+ return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM');
+}
 function render(filter='all'){
  root.innerHTML='';let current='';
  games.filter(g=>filter==='all'||(filter==='upcoming'?g[11]==='upcoming':g[11]!=='upcoming')).forEach(g=>{
   if(g[0]!==current){current=g[0];const h=document.createElement('div');h.className='day';h.textContent=current;root.append(h)}
   const row=document.createElement('div');row.className='schedule-row';
   const result=g[11]==='upcoming'?'Scheduled':'Played';
-  row.innerHTML='<div class="time">'+g[1]+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result">'+result+'</div>';
+  row.innerHTML='<div class="time">'+oneHourEarlier(g[1])+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result">'+result+'</div>';
   root.append(row);
  });
 }
