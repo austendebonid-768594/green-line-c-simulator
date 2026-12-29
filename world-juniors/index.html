@@ -90,12 +90,12 @@ const fullNames={CAN:'Canada',CZE:'Czechia',FIN:'Finland',GER:'Germany',LAT:'Lat
 function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function getTeam(t){const code=t?.TeamCode||t?.ShortTeamName||t?.TeamCode3||'???';return {code,name:fullNames[code]||t?.LongTeamName||code,flag:flags[code]||'🏒'};}
 function getPeriodClock(g){const time=g.Time||g.CurrentTime||g.Clock||g.RemainingTime||'';const p=g.Period||g.CurrentPeriod||g.PeriodNumber||'';const pLabel=typeof p==='number'?('P'+p):(String(p).match(/^\\d+$/)?'P'+p:String(p));return time?(pLabel?pLabel+' · ':'')+time+' left':(pLabel?pLabel+' · ':'')+'clock unavailable';}
-function gameStatus(g){const st=String(g.Status||g.EventStatus||'').toUpperCase();if(st.includes('FINAL')||st==='ENDED')return 'FINAL';if(st.includes('LIVE')||st.includes('PLAY')||st.includes('PERIOD')||st.includes('INTERMISSION'))return 'LIVE';return 'UPCOMING';}
+function gameStatus(g){const st=String(g.Status||g.EventStatus||'').toUpperCase();if(st.includes('FINAL')||st==='ENDED')return 'FINAL';if(st.includes('LIVE')||st.includes('PLAY')||st.includes('PROGRESS')||st.includes('PERIOD')||st.includes('INTERMISSION')||st.includes('OVERTIME')||st==='OT')return 'LIVE';return 'UPCOMING';}
 function formatEt(raw){if(!raw)return 'World Juniors';const d=new Date(raw);return Number.isNaN(d.getTime())?'World Juniors':d.toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});}
 function renderLiveGames(list,updated){
  const target=document.getElementById('live-games');
  if(!list.length){target.innerHTML='<article class="game"><div class="game-top"><span>IIHF LIVE FEED</span><span class="status">NO GAMES RETURNED</span></div><p style="color:#667b94">No scoreboard entries were returned. Check the official IIHF game center below.</p></article>';return;}
- target.innerHTML=list.map(g=>{
+ target.dataset.loaded='true';\n target.innerHTML=list.map(g=>{
   const h=getTeam(g.HomeTeam||g.homeTeam||{}),a=getTeam(g.GuestTeam||g.AwayTeam||g.awayTeam||{});
   const hs=(g.HomeTeam||{}).Points??g.HomeScore??g.homeScore??'—',as=(g.GuestTeam||g.AwayTeam||{}).Points??g.AwayScore??g.awayScore??'—';
   const status=gameStatus(g),group=g.Group?'GROUP '+g.Group:'IIHF GAME',periodClock=status==='LIVE'?getPeriodClock(g):status;
