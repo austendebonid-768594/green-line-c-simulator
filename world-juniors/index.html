@@ -28,6 +28,7 @@ footer{border-top:1px solid #dce5ef;padding:22px 0 35px;color:#75899e;font-size:
 <main class="wrap">
 <section class="hero"><div class="eyebrow">International Ice Hockey Federation</div><h1>2026<br><span>WORLD JUNIORS</span></h1><p class="sub">Follow the 2026 IIHF World Junior Championship schedule. All game times are displayed in Eastern Time.</p><div class="hero-meta"><span class="pill">📍 <b>Edmonton & Red Deer</b></span><span class="pill">DEC 26, 2026 — JAN 5, 2027</span><span class="pill">All times Eastern (ET)</span></div></section>
 <section class="section" id="schedule"><div class="section-head"><div><h2>Full tournament schedule</h2><p>Local Eastern Time (ET) · preliminary round through medal games</p></div></div>
+<div class="filters" role="group" aria-label="Filter schedule"><button class="filter active" data-filter="all">All games</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="results">Past games</button></div>
 <div id="schedule-list"></div>
 </section>
 <section class="section" id="groups"><div class="section-head"><div><h2>Know the groups</h2><p>Ten nations. Two groups. One world champion.</p></div></div><div class="groups"><div class="group"><h3>GROUP A</h3><div class="teams"><span class="teamtag">🇺🇸 United States</span><span class="teamtag">🇫🇮 Finland</span><span class="teamtag">🇸🇪 Sweden</span><span class="teamtag">🇸🇰 Slovakia</span><span class="teamtag">🇩🇪 Germany</span></div></div><div class="group"><h3>GROUP B</h3><div class="teams"><span class="teamtag">🇨🇦 Canada</span><span class="teamtag">🇨🇿 Czechia</span><span class="teamtag">🇨🇭 Switzerland</span><span class="teamtag">🇳🇴 Norway</span><span class="teamtag">🇱🇻 Latvia</span></div></div></div></section>
@@ -66,10 +67,9 @@ const games=[
 ['Tue, Jan 5','8:30 PM','Gold medal game','WSF','🏒','Gold medal game','WSF','🏒','Gold medal','Edmonton','','upcoming']
 ];
 const root=document.getElementById('schedule-list');
-function render(){
+function render(filter='all'){
  root.innerHTML='';let current='';
- const now=Date.now();
- games.filter(g=>new Date(g[0]+' 2026 '+g[1]+' GMT-0500').getTime()>now).forEach(g=>{
+ games.filter(g=>filter==='all'||(filter==='upcoming'?g[11]==='upcoming':g[11]!=='upcoming')).forEach(g=>{
   if(g[0]!==current){current=g[0];const h=document.createElement('div');h.className='day';h.textContent=current;root.append(h)}
   const row=document.createElement('div');row.className='schedule-row';
   const result=g[11]==='upcoming'?'Scheduled':'Played';
@@ -77,6 +77,7 @@ function render(){
   root.append(row);
  });
 }
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.filter)}));
 render();
 
 </script>
