@@ -25,11 +25,12 @@ jobs:
         run: |
           mkdir -p /tmp/green-line-c-site
           cp index.html README.md /tmp/green-line-c-site/
+          cp -R world-juniors /tmp/green-line-c-site/
           cd /tmp/green-line-c-site
           git init -b gh-pages
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add .
-          git commit -m 'Publish Green Line C simulator'
+          git commit -m 'Publish Green Line C simulator and World Juniors site'
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin gh-pages
