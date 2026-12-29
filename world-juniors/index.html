@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f8fc">
-<title>World Juniors 2027 | Schedule & Live Scores</title>
+<title>2026 World Juniors | Schedule</title>
 <style>
 :root{--navy:#f5f8fc;--panel:#ffffff;--panel2:#eef4fb;--ice:#172b45;--muted:#667b94;--blue:#176fc1;--red:#c93448;--gold:#986300;--line:#d8e2ee}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#f8fbff 0%,#edf3f9 100%);color:var(--ice);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -24,14 +24,11 @@ footer{border-top:1px solid #dce5ef;padding:22px 0 35px;color:#75899e;font-size:
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><div class="brand"><div class="brandmark">IIHF</div><div>WORLD JUNIORS<small>2027 · CANADA</small></div></div><nav class="navlinks"><a href="#scores">Scores</a><a href="#schedule">Schedule</a><a href="#groups">Groups</a></nav></div></header>
+<header><div class="wrap nav"><div class="brand"><div class="brandmark">IIHF</div><div>WORLD JUNIORS<small>2027 · CANADA</small></div></div><nav class="navlinks"><a href="#schedule">Schedule</a><a href="#groups">Groups</a></nav></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">International Ice Hockey Federation</div><h1>2026<br><span>WORLD JUNIORS</span></h1><p class="sub">Every game. Every goal. Follow the 2027 IIHF World Junior Championship with the full schedule and scores displayed in Eastern Time.</p><div class="hero-meta"><span class="pill">📍 <b>Edmonton & Red Deer</b></span><span class="pill">DEC 26, 2026 — JAN 5, 2027</span><span class="pill">All times Eastern (ET)</span></div></section>
-<section class="section" id="scores"><div class="section-head"><div><div class="livebar"><i class="dot"></i> Game center</div><h2>Live scores & latest results</h2><p>Automatically refreshed from the IIHF live game feed. Scores and period clocks refresh about every 15 seconds.</p></div></div>
-<div class="games" id="live-games"><article class="game"><div class="game-top"><span>CONNECTING TO IIHF</span><span class="status">LOADING</span></div><p style="color:#667b94">Loading live scores…</p></article></div><p class="source">Official source and full play-by-play: use the <a href="https://www.iihf.com/tournaments/2027/iihf-world-junior-championship-2027/games" target="_blank" rel="noopener">official IIHF live game center ↗</a>.</p>
-</section>
+<section class="hero"><div class="eyebrow">International Ice Hockey Federation</div><h1>2026<br><span>WORLD JUNIORS</span></h1><p class="sub">Follow the 2026 IIHF World Junior Championship schedule. All game times are displayed in Eastern Time.</p><div class="hero-meta"><span class="pill">📍 <b>Edmonton & Red Deer</b></span><span class="pill">DEC 26, 2026 — JAN 5, 2027</span><span class="pill">All times Eastern (ET)</span></div></section>
 <section class="section" id="schedule"><div class="section-head"><div><h2>Full tournament schedule</h2><p>Local Eastern Time (ET) · preliminary round through medal games</p></div></div>
-<div class="filters" role="group" aria-label="Filter schedule"><button class="filter active" data-filter="all">All games</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="results">Completed / live</button></div>
+<div class="filters" role="group" aria-label="Filter schedule"><button class="filter active" data-filter="all">All games</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="results">Past games</button></div>
 <div id="schedule-list"></div>
 </section>
 <section class="section" id="groups"><div class="section-head"><div><h2>Know the groups</h2><p>Ten nations. Two groups. One world champion.</p></div></div><div class="groups"><div class="group"><h3>GROUP A</h3><div class="teams"><span class="teamtag">🇺🇸 United States</span><span class="teamtag">🇫🇮 Finland</span><span class="teamtag">🇸🇪 Sweden</span><span class="teamtag">🇸🇰 Slovakia</span><span class="teamtag">🇩🇪 Germany</span></div></div><div class="group"><h3>GROUP B</h3><div class="teams"><span class="teamtag">🇨🇦 Canada</span><span class="teamtag">🇨🇿 Czechia</span><span class="teamtag">🇨🇭 Switzerland</span><span class="teamtag">🇳🇴 Norway</span><span class="teamtag">🇱🇻 Latvia</span></div></div></div></section>
@@ -75,56 +72,13 @@ function render(filter='all'){
  games.filter(g=>filter==='all'||(filter==='upcoming'?g[11]==='upcoming':g[11]!=='upcoming')).forEach(g=>{
   if(g[0]!==current){current=g[0];const h=document.createElement('div');h.className='day';h.textContent=current;root.append(h)}
   const row=document.createElement('div');row.className='schedule-row';
-  const result=g[11]==='upcoming'?'Upcoming':g[11]==='live'?'● LIVE':g[10]+' · Final';
-  row.innerHTML='<div class="time">'+g[1]+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result '+(g[11]==='live'?'live':g[11]==='final'?'final':'')+'">'+result+'</div>';
+  const result=g[11]==='upcoming'?'Scheduled':'Played';
+  row.innerHTML='<div class="time">'+g[1]+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result">'+result+'</div>';
   root.append(row);
  });
 }
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.filter)}));
 render();
-
-const IIHF_EVENT_ID='690';
-const IIHF_FEED='https://realtime.iihf.com/gamestate';
-const flags={CAN:'🇨🇦',CZE:'🇨🇿',FIN:'🇫🇮',GER:'🇩🇪',LAT:'🇱🇻',NOR:'🇳🇴',SVK:'🇸🇰',SWE:'🇸🇪',SUI:'🇨🇭',USA:'🇺🇸'};
-const fullNames={CAN:'Canada',CZE:'Czechia',FIN:'Finland',GER:'Germany',LAT:'Latvia',NOR:'Norway',SVK:'Slovakia',SWE:'Sweden',SUI:'Switzerland',USA:'United States'};
-function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function getTeam(t){const code=t?.TeamCode||t?.ShortTeamName||t?.TeamCode3||'???';return {code,name:fullNames[code]||t?.LongTeamName||code,flag:flags[code]||'🏒'};}
-function getPeriodClock(g){const time=g.Time||g.CurrentTime||g.Clock||g.RemainingTime||'';const p=g.Period||g.CurrentPeriod||g.PeriodNumber||'';const pLabel=typeof p==='number'?('P'+p):(String(p).match(/^\\d+$/)?'P'+p:String(p));return time?(pLabel?pLabel+' · ':'')+time+' left':(pLabel?pLabel+' · ':'')+'clock unavailable';}
-function gameStatus(g){const st=String(g.Status||g.EventStatus||'').toUpperCase();if(st.includes('FINAL')||st==='ENDED')return 'FINAL';if(st.includes('LIVE')||st.includes('PLAY')||st.includes('PROGRESS')||st.includes('PERIOD')||st.includes('INTERMISSION')||st.includes('OVERTIME')||st==='OT')return 'LIVE';return 'UPCOMING';}
-function formatEt(raw){if(!raw)return 'World Juniors';const d=new Date(raw);return Number.isNaN(d.getTime())?'World Juniors':d.toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});}
-function renderLiveGames(list,updated){
- const target=document.getElementById('live-games');
- if(!list.length){target.innerHTML='<article class="game"><div class="game-top"><span>IIHF LIVE FEED</span><span class="status">NO GAMES RETURNED</span></div><p style="color:#667b94">No scoreboard entries were returned. Check the official IIHF game center below.</p></article>';return;}
- target.dataset.loaded='true';\n target.innerHTML=list.map(g=>{
-  const h=getTeam(g.HomeTeam||g.homeTeam||{}),a=getTeam(g.GuestTeam||g.AwayTeam||g.awayTeam||{});
-  const hs=(g.HomeTeam||{}).Points??g.HomeScore??g.homeScore??'—',as=(g.GuestTeam||g.AwayTeam||{}).Points??g.AwayScore??g.awayScore??'—';
-  const status=gameStatus(g),group=g.Group?'GROUP '+g.Group:'IIHF GAME',periodClock=status==='LIVE'?getPeriodClock(g):status;
-  const score=status==='UPCOMING'?'— <small>vs</small> —':safeText(hs)+' <small>–</small> '+safeText(as);
-  const date=formatEt(g.GameDateTimeUTC||g.GameDateTime);
-  const venue=g.Venue||g.VenueName||'Tournament venue';
-  return '<article class="game"><div class="game-top"><span>'+safeText(group)+'</span><span class="status '+(status==='LIVE'?'live':'')+'">'+(status==='LIVE'?'● LIVE':status)+'</span></div><div class="match"><div class="team"><span class="flag">'+h.flag+'</span> '+safeText(h.code)+'</div><div class="score">'+score+'</div><div class="team"><span class="flag">'+a.flag+'</span> '+safeText(a.code)+'</div></div><div class="game-foot"><span>'+safeText(h.name)+' vs '+safeText(a.name)+'</span><span>'+(status==='LIVE'?'<span class="clock">'+safeText(periodClock)+'</span>':safeText(date))+' · '+safeText(venue)+'</span></div></article>';
- }).join('');
-}
-async function refreshIIHF(){
- const note=document.querySelector('#scores .section-head p');
- try{
-  const controller=new AbortController();\n  const timeout=setTimeout(()=>controller.abort(),4500);\n  const response=await fetch(IIHF_FEED+'/GetLatestScoresState/'+IIHF_EVENT_ID,{cache:'no-store',signal:controller.signal});\n  clearTimeout(timeout);
-  if(!response.ok)throw new Error('IIHF feed returned HTTP '+response.status);
-  const data=await response.json();
-  const list=Array.isArray(data)?data:(data.Games||data.games||data.Scores||data.scores||(data.GameId?[data]:[]));
-  if(!list.length)throw new Error('No games in the IIHF response');
-  renderLiveGames(list);
-  const now=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
-  if(note)note.textContent='Live IIHF feed · refreshed at '+now+' ET · updates about every 15 seconds';
- }catch(error){
-  if(note)note.textContent='Live feed temporarily unavailable. The official IIHF game center is linked below.';
-  const target=document.getElementById('live-games');
-  if(!target.dataset.loaded)target.innerHTML='<article class="game"><div class="game-top"><span>LIVE DATA CONNECTION</span><span class="status">RETRYING</span></div><p style="color:#667b94">The live scoreboard could not be reached from this browser. The official IIHF game center remains available below.</p></article>';
-  console.warn('IIHF live scoreboard:',error);
- }
-}
-refreshIIHF();
-setInterval(refreshIIHF,15000);
 
 </script>
 </body></html>
