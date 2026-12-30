@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08110d">
+  <meta name="description" content="Drive the MBTA Green Line C in an interactive trolley simulator.">
+  <title>Green Line C — Operator Simulator</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07100c;--panel:rgba(8,17,13,.88);--panel2:#101e17;--line:rgba(200,231,211,.16);--green:#00a650;--green2:#19d477;--cream:#eef5ef;--muted:#9bafa2;--amber:#ffc45c;--red:#ff6262}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--cream);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,select,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
+    #world{position:fixed;inset:0;width:100%;height:100%;display:block;background:#1d3029}
+    .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.14),transparent 34%,rgba(0,0,0,.4))}
+    .screen{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 48%,rgba(14,36,24,.44),rgba(3,9,6,.86))}
+    .start-card{width:min(880px,100%);max-height:94vh;overflow:auto;border:1px solid var(--line);border-radius:22px;background:rgba(7,16,12,.93);box-shadow:0 25px 90px #0009;padding:clamp(22px,4vw,42px);backdrop-filter:blur(14px)}
+    .eyebrow{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--green2);font-weight:800}
+    h1{font-size:clamp(34px,6vw,64px);line-height:.96;letter-spacing:-.055em;margin:13px 0 14px;max-width:700px}
+    .intro{color:#c0d0c5;max-width:650px;font-size:16px;margin:0 0 24px}
+    .green-rule{height:5px;width:100%;background:linear-gradient(90deg,var(--green) 0 72%,#c5edd5 72% 73%,transparent 73%);border-radius:9px;margin:20px 0 24px}
+    .start-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+    .setting{border:1px solid var(--line);border-radius:14px;padding:17px;background:rgba(255,255,255,.025)}
+    .setting h2{margin:0 0 12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#c6d6cb}
+    .segmented{display:flex;gap:8px;flex-wrap:wrap}
+    .choice,.primary,.secondary,.drive-btn{border:1px solid var(--line);background:#12231a;border-radius:10px;padding:10px 14px;font-weight:700;transition:.16s}
+    .choice:hover,.secondary:hover{background:#1a3023;border-color:#3a7753}.choice.selected{background:#0e4528;border-color:#28bb6e;box-shadow:inset 0 0 0 1px #28bb6e}
+    .primary{background:var(--green);color:#041108;border-color:var(--green);padding:14px 20px;font-size:16px}.primary:hover{background:#21c872}
+    .secondary{background:#17251d;color:#e6f0e9}
+    .route-mini{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding:8px 2px 10px}
+    .route-mini span{min-width:86px;max-width:110px;position:relative;padding-top:19px;color:#c7d3cb;font-size:11px;font-weight:650}
+    .route-mini span:before{content:"";position:absolute;top:5px;left:0;right:0;height:4px;background:#168b4c}
+    .route-mini span:after{content:"";position:absolute;top:0;left:0;width:13px;height:13px;border:3px solid #d9f2e2;border-radius:50%;background:#0d301d}
+    .route-mini span:last-child:before{right:75%}
+    .route-note{color:var(--muted);font-size:12px;margin-top:8px}
+    .controls-help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;font-size:12px;color:#b5c5ba}
+    .controls-help b{display:inline-block;min-width:52px;color:#f1f6f2}
+    .start-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+    .tiny{font-size:11px;color:var(--muted)}
+    #hud{position:fixed;inset:0;pointer-events:none}
+    .topbar{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .glass{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(12px);box-shadow:0 7px 24px #0003}
+    .route-box{padding:11px 15px;min-width:215px;border-left:4px solid var(--green)}
+    .route-label{font-size:10px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase;font-weight:800}
+    #next-stop{font-size:21px;font-weight:800;letter-spacing:-.025em}
+    #route-direction{font-size:11px;color:#b5c7bb;margin-top:1px}
+    .metrics{display:flex;gap:8px}
+    .metric{min-width:92px;text-align:center;padding:9px 13px}
+    .metric strong{font-size:29px;line-height:1.05;display:block;font-variant-numeric:tabular-nums}
+    .metric small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+    #limit{color:var(--green2)}
+    #speed-card.over #limit{color:var(--red)}
+    #status{position:absolute;top:91px;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:9px;background:#08140dcc;border:1px solid #8cae971e;color:#e8f3eb;font-size:13px;font-weight:650;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+    .side-route{position:absolute;top:16px;left:18px;transform:translateY(104px);width:210px;padding:12px 12px 8px;max-height:43vh;overflow:auto}
+    .side-head{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:800;text-transform:uppercase;margin:0 0 8px}
+    #stops-list{list-style:none;padding:0;margin:0}
+    #stops-list li{font-size:11px;color:#92a99a;padding:4px 6px 4px 18px;position:relative;border-left:2px solid #315c43;margin-left:5px}
+    #stops-list li:before{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#7c9584;left:-4.5px;top:9px}
+    #stops-list li.done{color:#61786a}#stops-list li.done:before{background:#1caa62}
+    #stops-list li.active{color:#fff;font-weight:800;background:#0c3b22;border-radius:5px}
+    #stops-list li.active:before{background:#48ef95;box-shadow:0 0 10px #48ef95}
+    .bottom-panel{position:absolute;left:18px;right:18px;bottom:15px;display:grid;grid-template-columns:minmax(220px,1fr) auto minmax(220px,1fr);gap:12px;align-items:end}
+    .dash{padding:12px 14px;display:flex;align-items:center;gap:12px;min-height:79px}
+    .control-label{font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:800;text-transform:uppercase}
+    .readout{font-size:15px;font-weight:800}
+    .notch{height:7px;background:#26382d;border-radius:5px;overflow:hidden;margin-top:6px;min-width:100px}
+    .notch i{display:block;height:100%;width:0;background:var(--green2);transition:width .08s}
+    .dash-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;pointer-events:auto}
+    .drive-btn{min-width:76px;height:66px;padding:8px 12px;background:rgba(6,16,11,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+    .drive-btn .symbol{font-size:20px;line-height:1}
+    .drive-btn small{font-size:9px;letter-spacing:.07em;color:#adc0b3;font-weight:800}
+    .drive-btn.active{background:#10522e;border-color:#38c77b}
+    #brake-btn.active{background:#642727;border-color:#e36c6c}
+    .right-dash{justify-content:flex-end;flex-wrap:wrap}
+    .toggle-row{display:flex;gap:7px;pointer-events:auto}
+    .toggle-row button{border-radius:8px;padding:8px 10px;font-size:11px;font-weight:750;background:#142319;border:1px solid var(--line)}
+    .toggle-row button.on{background:#0e4528;border-color:#20b86a}
+    #sound-volume{width:75px;accent-color:var(--green2)}
+    .progress-wrap{position:absolute;bottom:106px;left:50%;transform:translateX(-50%);width:min(420px,42vw);height:4px;background:#09150f99;border-radius:10px;overflow:hidden}
+    #progress{height:100%;width:0;background:var(--green2);box-shadow:0 0 12px #1bd37a}
+    .modal{position:fixed;inset:0;display:grid;place-items:center;background:#020704bb;backdrop-filter:blur(9px);padding:20px}
+    .modal-card{width:min(440px,100%);padding:26px;border-radius:18px;border:1px solid var(--line);background:#0b1710;text-align:center}
+    .modal-card h2{font-size:30px;margin:0 0 8px}.modal-card p{color:#afc1b5;margin:0 0 18px}
+    #toast{position:fixed;left:50%;top:20%;transform:translate(-50%,-8px);opacity:0;transition:.2s;padding:10px 16px;border-radius:10px;background:#06130bdb;border:1px solid #3a6d4c;color:#f3fff5;font-weight:750;pointer-events:none;text-align:center;max-width:90vw}
+    #toast.show{opacity:1;transform:translate(-50%,0)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .hidden{display:none!important}
+    @media(max-width:850px){
+      .start-grid{grid-template-columns:1fr}
+      .side-route{display:none}
+      .bottom-panel{grid-template-columns:1fr;gap:7px;bottom:10px}
+      .dash{min-height:52px;padding:8px 11px}
+      .left-dash{display:none}
+      .right-dash{justify-content:center}
+      .dash-controls{order:0}
+      .right-dash{order:1}
+      .progress-wrap{bottom:130px;width:55vw}
+      .topbar{left:10px;right:10px;top:10px}
+      .route-box{min-width:0;padding:8px 10px}
+      #next-stop{font-size:16px}
+      .metric{min-width:64px;padding:7px 8px}
+      .metric strong{font-size:23px}
+      .metric small{font-size:8px}
+      #status{top:72px;font-size:11px}
+    }
+    @media(max-width:520px){
+      .topbar{align-items:stretch}
+      .route-box{flex:1;max-width:55%}
+      .metrics{gap:5px}
+      .metric{min-width:56px}
+      .metric:nth-child(3){display:none}
+      .drive-btn{min-width:66px;height:60px}
+      .toggle-row button{font-size:10px;padding:7px}
+      .right-dash{gap:7px}
+      .controls-help{grid-template-columns:1fr}
+      .route-mini span{min-width:77px}
+      .start-card{padding:21px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="Forward view from the Green Line C trolley cab"></canvas>
+  <div class="shade"></div>
+
+  <section id="start-screen" class="screen">
+    <div class="start-card">
+      <div class="eyebrow">Unofficial MBTA fan simulator · C branch</div>
+      <h1>Take the controls.<br><span style="color:#2dde85">Drive the C.</span></h1>
+      <p class="intro">Take a seat in the operator's cab and drive the Green Line C from Government Center to Cleveland Circle. Cruise through the subway, emerge onto Beacon Street, and call at every stop.</p>
+      <div class="green-rule"></div>
+      <div class="start-grid">
+        <div class="setting">
+          <h2>Choose your direction</h2>
+          <div class="segmented">
+            <button class="choice selected" data-direction="out">Outbound · Cleveland Circle</button>
+            <button class="choice" data-direction="in">Inbound · Government Center</button>
+          </div>
+          <h2 style="margin-top:19px">Choose your trolley</h2>
+          <div class="segmented">
+            <button class="choice selected" data-train="type7">Type 7</button>
+            <button class="choice" data-train="type8">Type 8</button>
+            <button class="choice" data-train="type9">Type 9</button>
+          </div>
+          <p class="route-note">Type 7 classic · Type 8 low-floor · Type 9 modern low-floor</p>
+          <h2 style="margin-top:19px">Conditions</h2>
+          <div class="segmented">
+            <button class="choice selected" data-weather="clear">Clear</button>
+            <button class="choice" data-weather="rain">Rain</button>
+            <button class="choice" data-weather="snow">Snow</button>
+            <button class="choice" data-weather="night">Night</button>
+          </div>
+          <div class="route-note">The route, station order, and scenery are a fan-made interpretation.</div>
+        </div>
+        <div class="setting">
+          <h2>Route · Green Line C</h2>
+          <div class="route-mini" id="route-mini">
+            <span>Government Center</span><span>Park Street</span><span>Boylston</span><span>Arlington</span><span>Copley</span><span>Hynes</span><span>Kenmore</span><span>St. Mary's</span><span>Hawes</span><span>Kent</span><span>St. Paul</span><span>Coolidge Corner</span><span>Summit Ave</span><span>Brandon Hall</span><span>Fairbanks St</span><span>Washington Sq</span><span>Tappan St</span><span>Dean Rd</span><span>Englewood Ave</span><span>Cleveland Circle</span>
+          </div>
+          <p class="route-note">20 station locations · about 5.1 miles end to end. Fairbanks Street is represented as a stop in this simulator.</p>
+          <h2 style="margin-top:18px">Operator controls</h2>
+          <div class="controls-help">
+            <div><b>W / ↑</b> Accelerate</div><div><b>S / ↓</b> Brake</div>
+            <div><b>SPACE</b> Emergency brake</div><div><b>A</b> Auto operator assist</div>
+            <div><b>V</b> Doors</div><div><b>H</b> Horn</div>
+            <div><b>T</b> Announce next stop</div><div><b>C</b> Change camera</div>
+            <div><b>P</b> Pause / resume</div><div><b>Mouse</b> On-screen controls</div>
+          </div>
+        </div>
+      </div>
+      <div class="start-actions">
+        <button id="start-button" class="primary">Start driving <span aria-hidden="true">→</span></button>
+        <span class="tiny">Audio starts when you enter the cab. Use the in-game sound control to mute.</span>
+      </div>
+    </div>
+  </section>
+
+  <main id="hud" class="hidden">
+    <div class="topbar">
+      <div class="route-box glass">
+        <div class="route-label">Next station</div>
+        <div id="next-stop">Park Street</div>
+        <div id="route-direction">Outbound · Green Line C</div>
+      </div>
+      <div class="metrics">
+        <div class="metric glass" id="speed-card"><strong id="speed">0</strong><small>MPH</small></div>
+        <div class="metric glass"><strong id="limit">35</strong><small>Speed limit</small></div>
+        <div class="metric glass"><strong id="distance">0.0</strong><small>Miles to go</small></div>
+      </div>
+    </div>
+    <div class="side-route glass">
+      <div class="side-head">C branch · station list</div>
+      <ol id="stops-list"></ol>
+    </div>
+    <div id="status">Doors closed · Ready to depart</div>
+    <div class="progress-wrap"><div id="progress"></div></div>
+    <div class="bottom-panel">
+      <div class="dash left-dash glass">
+        <div>
+          <div class="control-label">Power</div><div class="readout" id="power-value">OFF</div>
+          <div class="notch"><i id="power-bar"></i></div>
+        </div>
+        <div>
+          <div class="control-label">Brake</div><div class="readout" id="brake-value">RELEASE</div>
+          <div class="notch"><i id="brake-bar" style="background:#ff7777"></i></div>
+        </div>
+      </div>
+      <div class="dash-controls">
+        <button class="drive-btn" id="brake-btn"><span class="symbol">▤</span><small>BRAKE</small></button>
+        <button class="drive-btn" id="throttle-btn"><span class="symbol">▲</span><small>POWER</small></button>
+        <button class="drive-btn" id="doors-btn"><span class="symbol">⇆</span><small id="doors-label">DOORS</small></button>
+        <button class="drive-btn" id="horn-btn"><span class="symbol">◖</span><small>HORN</small></button>
+      </div>
+      <div class="dash right-dash glass">
+        <div class="toggle-row">
+          <button id="auto-btn" title="Toggle automatic driving assistance (A)">AUTO OFF</button>
+          <button id="camera-btn" title="Change camera view (C)">CAB VIEW</button>
+          <button id="pause-btn" title="Pause or resume (P)">PAUSE</button>
+        </div>
+        <div class="toggle-row" style="align-items:center">
+          <button id="sound-btn" class="on" title="Mute or unmute sound">SOUND ON</button>
+          <input id="sound-volume" type="range" min="0" max="100" value="55" aria-label="Sound volume">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+  <div id="pause-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="eyebrow">Operator break</div>
+      <h2>Simulation paused</h2>
+      <p>The trolley is safely held. Resume when you are ready.</p>
+      <button id="resume-button" class="primary">Resume driving</button>
+    </div>
+  </div>
+  <div id="end-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="eyebrow">End of the line</div>
+      <h2 id="end-title">Cleveland Circle</h2>
+      <p id="end-copy">You have completed the Green Line C run.</p>
+      <button id="again-button" class="primary">Drive again</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const STATIONS = [
+      {name:"Government Center",short:"Government Ctr",gap:0,idx:0},
+      {name:"Park Street",short:"Park St",gap:360,idx:1},
+      {name:"Boylston",short:"Boylston",gap:420,idx:2},
+      {name:"Arlington",short:"Arlington",gap:390,idx:3},
+      {name:"Copley",short:"Copley",gap:470,idx:4},
+      {name:"Hynes Convention Center",short:"Hynes",gap:520,idx:5},
+      {name:"Kenmore",short:"Kenmore",gap:710,idx:6},
+      {name:"Saint Mary's Street",short:"St. Mary's",gap:470,idx:7},
+      {name:"Hawes Street",short:"Hawes St",gap:340,idx:8},
+      {name:"Kent Street",short:"Kent St",gap:330,idx:9},
+      {name:"Saint Paul Street",short:"St. Paul St",gap:360,idx:10},
+      {name:"Coolidge Corner",short:"Coolidge Cnr",gap:440,idx:11},
+      {name:"Summit Avenue",short:"Summit Ave",gap:360,idx:12},
+      {name:"Brandon Hall",short:"Brandon Hall",gap:420,idx:13},
+      {name:"Fairbanks Street",short:"Fairbanks St",gap:390,idx:14},
+      {name:"Washington Square",short:"Washington Sq",gap:440,idx:15},
+      {name:"Tappan Street",short:"Tappan St",gap:410,idx:16},
+      {name:"Dean Road",short:"Dean Rd",gap:400,idx:17},
+      {name:"Englewood Avenue",short:"Englewood Ave",gap:450,idx:18},
+      {name:"Cleveland Circle",short:"Cleveland Circle",gap:480,idx:19}
+    ];
+    const $ = id => document.getElementById(id);
+    const canvas = $("world"), ctx = canvas.getContext("2d");
+    let W=innerWidth,H=innerHeight,DPR=1;
+    let direction="out", trainType="type7", weather="clear";
+    let route=[], routePos=[], totalDistance=0, progress=0, speed=0;
+    let targetIndex=1, doorsOpen=false, auto=false, paused=false, running=false, completed=false;
+    let throttle=0, brake=0, emergency=false, camera=0, currentTime=0, lastFrame=0, lastClack=0, dwell=0, announcement="";
+    let audioCtx=null, master=null, railGain=null, humGain=null, noiseSource=null, humOsc=null, muted=false;
+    let toastTimer=0, pressed={};
+    const maxSpeed=35, simRate=1.65, mphToMps=.44704;
+    const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+    const lerp=(a,b,t)=>a+(b-a)*t;
+    const ease=t=>t*t*(3-2*t);
+
+    function resize(){
+      W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+      canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+      canvas.style.width=W+"px";canvas.style.height=H+"px";
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    addEventListener("resize",resize);resize();
+
+    function chosen(selector,attr,value){
+      document.querySelectorAll(selector).forEach(b=>b.classList.toggle("selected",b.getAttribute(attr)===value));
+    }
+    document.querySelectorAll("[data-direction]").forEach(b=>b.addEventListener("click",()=>{
+      direction=b.dataset.direction;chosen("[data-direction]","data-direction",direction);
+    }));
+    document.querySelectorAll("[data-train]").forEach(b=>b.addEventListener("click",()=>{
+      trainType=b.dataset.train;chosen("[data-train]","data-train",trainType);
+    }));
+    document.querySelectorAll("[data-weather]").forEach(b=>b.addEventListener("click",()=>{
+      weather=b.dataset.weather;chosen("[data-weather]","data-weather",weather);
+    }));
+
+    function makeRoute(){
+      route=direction==="out"?STATIONS.slice():STATIONS.slice().reverse();
+      routePos=[0];totalDistance=0;
+      for(let i=1;i<route.length;i++){
+        const seg=direction==="out"?route[i].gap:route[i-1].gap;
+        totalDistance+=seg;routePos.push(totalDistance);
+      }
+      progress=0;speed=0;targetIndex=1;doorsOpen=false;auto=false;paused=false;completed=false;
+      throttle=0;brake=0;emergency=false;dwell=0;camera=0;
+    }
+    function buildStops(){
+      const list=$("stops-list");list.innerHTML="";
+      route.forEach((s,i)=>{
+        const li=document.createElement("li");li.textContent=s.name;
+        if(i===0)li.classList.add("done");
+        if(i===targetIndex)li.classList.add("active");
+        li.dataset.stop=i;list.append(li);
+      });
+    }
+    function updateStops(){
+      document.querySelectorAll("#stops-list li").forEach(li=>{
+        const i=Number(li.dataset.stop);
+        li.classList.toggle("done",i<targetIndex);
+        li.classList.toggle("active",i===targetIndex);
+      });
+    }
+    function start(){
+      makeRoute();buildStops();$("start-screen").classList.add("hidden");$("hud").classList.remove("hidden");
+      $("pause-modal").classList.add("hidden");$("end-modal").classList.add("hidden");
+      running=true;currentTime=0;lastFrame=performance.now();initAudio();playChime();
+      setStatus("Ready to depart · Close the doors, then apply power");
+      updateHud();requestAnimationFrame(loop);
+    }
+    $("start-button").addEventListener("click",start);
+    $("again-button").addEventListener("click",()=>{$("end-modal").classList.add("hidden");$("start-screen").classList.remove("hidden");$("hud").classList.add("hidden");running=false;});
+    function setStatus(s){$("status").textContent=s;}
+    function toast(s){
+      $("toast").textContent=s;$("toast").classList.add("show");
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2100);
+    }
+
+    function initAudio(){
+      if(audioCtx)return;
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast("Audio is not supported in this browser");return;}
+      audioCtx=new AC();master=audioCtx.createGain();master.gain.value=.55;master.connect(audioCtx.destination);
+      railGain=audioCtx.createGain();railGain.gain.value=0;railGain.connect(master);
+      humGain=audioCtx.createGain();humGain.gain.value=0;humGain.connect(master);
+      const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.65;
+      noiseSource=audioCtx.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;
+      const low=audioCtx.createBiquadFilter();low.type="lowpass";low.frequency.value=720;
+      const band=audioCtx.createBiquadFilter();band.type="peaking";band.frequency.value=160;band.Q.value=.8;band.gain.value=3;
+      noiseSource.connect(low);low.connect(band);band.connect(railGain);noiseSource.start();
+      humOsc=audioCtx.createOscillator();humOsc.type="sawtooth";humOsc.frequency.value=58;
+      const humFilter=audioCtx.createBiquadFilter();humFilter.type="lowpass";humFilter.frequency.value=190;
+      humOsc.connect(humFilter);humFilter.connect(humGain);humOsc.start();
+      audioCtx.resume();
+    }
+    function tone(freq,dur,vol=.12,type="sine",freq2=null){
+      if(!audioCtx||muted)return;
+      const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=type;osc.frequency.setValueAtTime(freq,now);
+      if(freq2)osc.frequency.exponentialRampToValueAtTime(freq2,now+dur);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(vol,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+dur);
+      osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+dur+.03);
+    }
+    function playChime(){tone(880,.42,.1,"sine");setTimeout(()=>tone(1175,.55,.09,"sine"),125);}
+    function playDoor(open){
+      if(open){tone(520,.12,.055,"triangle",360);setTimeout(()=>tone(740,.22,.045,"sine"),140);}
+      else{tone(740,.12,.055,"sine",520);setTimeout(()=>tone(380,.22,.055,"triangle"),140);}
+    }
+    function playHorn(){
+      if(!audioCtx||muted)return;
+      const now=audioCtx.currentTime;
+      [196,247].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();o.type="sawtooth";o.frequency.value=f;filter.type="lowpass";filter.frequency.value=620;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.11,now+.06);g.gain.setValueAtTime(.11,now+.55);g.gain.exponentialRampToValueAtTime(.0001,now+.9);o.connect(filter);filter.connect(g);g.connect(master);o.start(now);o.stop(now+.95);});
+    }
+    function announce(text){
+      announcement=text;setStatus(text);
+      if("speechSynthesis" in window && !muted){
+        speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.92;u.pitch=.9;u.volume=muted?0:.8;speechSynthesis.speak(u);
+      }
+    }
+    function updateAudio(){
+      if(!audioCtx)return;
+      const moving=clamp(speed/7,0,1),power=clamp(throttle,0,1);
+      railGain.gain.setTargetAtTime(moving*(.025+speed/170),audioCtx.currentTime,.18);
+      humGain.gain.setTargetAtTime(moving*(.015+power*.025),audioCtx.currentTime,.18);
+      humOsc.frequency.setTargetAtTime(48+speed*4.1,audioCtx.currentTime,.2);
+      if(speed>2 && currentTime-lastClack>clamp(.52-speed*.012,.19,.48)){
+        lastClack=currentTime;
+        if(Math.random()<.6)tone(82+Math.random()*25,.045,.035,"triangle",48);
+      }
+    }
+    $("sound-btn").addEventListener("click",()=>{
+      muted=!muted;$("sound-btn").textContent=muted?"SOUND OFF":"SOUND ON";$("sound-btn").classList.toggle("on",!muted);
+      if(master)master.gain.setTargetAtTime(muted?0:Number($("sound-volume").value)/100,audioCtx.currentTime,.08);
+      if(muted&&"speechSynthesis" in window)speechSynthesis.cancel();
+    });
+    $("sound-volume").addEventListener("input",e=>{
+      if(master&&!muted)master.gain.setTargetAtTime(Number(e.target.value)/100,audioCtx.currentTime,.08);
+    });
+
+    function toggleDoors(){
+      if(speed>.2){toast("Stop the trolley before operating the doors");return;}
+      if(dwell>0 && !doorsOpen){toast("Please wait for the station stop");return;}
+      doorsOpen=!doorsOpen;playDoor(doorsOpen);
+      $("doors-label").textContent=doorsOpen?"CLOSE":"DOORS";
+      setStatus(doorsOpen?"Doors open · Station platform":"Doors closed · Ready for power");
+    }
+    function horn(){playHorn();toast("Horn");}
+    function toggleAuto(){
+      auto=!auto;$("auto-btn").textContent=auto?"AUTO ON":"AUTO OFF";$("auto-btn").classList.toggle("on",auto);
+      toast(auto?"Automatic operator assist enabled":"Manual controls enabled");
+    }
+    function togglePause(){
+      if(!running||completed)return;
+      paused=!paused;$("pause-modal").classList.toggle("hidden",!paused);
+      $("pause-btn").textContent=paused?"RESUME":"PAUSE";
+      if(paused){speed=0;throttle=0;brake=1;setStatus("Simulation paused");}
+      else{lastFrame=performance.now();setStatus("Simulation resumed");requestAnimationFrame(loop);}
+    }
+    $("doors-btn").addEventListener("click",toggleDoors);
+    $("horn-btn").addEventListener("click",horn);
+    $("auto-btn").addEventListener("click",toggleAuto);
+    $("pause-btn").addEventListener("click",togglePause);
+    $("resume-button").addEventListener("click",togglePause);
+    $("camera-btn").addEventListener("click",()=>{camera=(camera+1)%3;$("camera-btn").textContent=["CAB VIEW","WIDE VIEW","TRACK VIEW"][camera];toast("Camera view changed");});
+
+    function holdButton(id,onDown,onUp){
+      const el=$(id);
+      el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);onDown();el.classList.add("active");});
+      ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>{onUp();el.classList.remove("active");}));
+    }
+    holdButton("throttle-btn",()=>{pressed.power=true;},()=>{pressed.power=false;});
+    holdButton("brake-btn",()=>{pressed.brake=true;},()=>{pressed.brake=false;});
+    $("doors-btn").addEventListener("click",()=>{$("doors-btn").classList.toggle("active",doorsOpen);});
+    $("horn-btn").addEventListener("pointerdown",()=>$("horn-btn").classList.add("active"));
+    $("horn-btn").addEventListener("pointerup",()=>$("horn-btn").classList.remove("active"));
+
+    function keyDown(e){
+      const key=e.key.toLowerCase();
+      if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(key))e.preventDefault();
+      if(key==="w"||key==="arrowup")pressed.power=true;
+      if(key==="s"||key==="arrowdown")pressed.brake=true;
+      if(key===" "){emergency=true;pressed.brake=true;}
+      if(key==="a"&&!e.repeat)toggleAuto();
+      if(key==="v"&&!e.repeat)toggleDoors();
+      if(key==="h"&&!e.repeat)horn();
+      if(key==="t"&&!e.repeat&&running)announce("Next stop, "+(route[targetIndex]?.name||route[route.length-1].name));
+      if(key==="c"&&!e.repeat){camera=(camera+1)%3;$("camera-btn").textContent=["CAB VIEW","WIDE VIEW","TRACK VIEW"][camera];}
+      if(key==="p"&&!e.repeat)togglePause();
+    }
+    function keyUp(e){
+      const key=e.key.toLowerCase();
+      if(key==="w"||key==="arrowup")pressed.power=false;
+      if(key==="s"||key==="arrowdown")pressed.brake=false;
+      if(key===" ") {emergency=false;if(!pressed.brake)pressed.brake=false;}
+    }
+    addEventListener("keydown",keyDown);addEventListener("keyup",keyUp);addEventListener("blur",()=>{pressed={};emergency=false;});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden&&running&&!paused)togglePause();});
+
+    function arrive(){
+      const s=route[targetIndex];if(!s)return;
+      progress=routePos[targetIndex];speed=0;throttle=0;brake=0;doorsOpen=true;dwell=5.5;
+      playChime();playDoor(true);$("doors-label").textContent="CLOSE";
+      announce("Now arriving at "+s.name+". Please stand clear of the doors.");
+      updateStops();
+      if(targetIndex===route.length-1){
+        dwell=3.5;
+      }
+    }
+    function depart(){
+      doorsOpen=false;playDoor(false);$("doors-label").textContent="DOORS";
+      setStatus("Doors closing · Ready to depart");
+      targetIndex++;
+      if(targetIndex>=route.length){
+        completed=true;running=false;
+        $("end-title").textContent=route[route.length-1].name;
+        $("end-copy").textContent="You completed the "+(direction==="out"?"Government Center to Cleveland Circle":"Cleveland Circle to Government Center")+" run.";
+        $("end-modal").classList.remove("hidden");return;
+      }
+      updateStops();
+    }
+    function physics(dt){
+      if(!running||paused||completed)return;
+      currentTime+=dt;
+      if(dwell>0){
+        speed=0;throttle=0;brake=0;dwell=Math.max(0,dwell-dt);
+        if(auto&&dwell===0)depart();
+        updateAudio();return;
+      }
+      if(doorsOpen){speed=0;throttle=0;brake=0;updateAudio();return;}
+      const target=route[targetIndex],dTo=target?routePos[targetIndex]-progress:0;
+      if(auto&&target){
+        let targetMph;
+        if(dTo>230)targetMph=clamp(17+(dTo-230)/110,17,30);
+        else targetMph=clamp(Math.sqrt(Math.max(0,2*1.05*dTo))/mphToMps*.86,0,24);
+        const nowMph=speed/mphToMps;
+        if(nowMph>targetMph+.6){brake=clamp((nowMph-targetMph)/10,.08,.52);throttle=0;}
+        else{brake=0;throttle=targetMph>nowMph?clamp((targetMph-nowMph)/8,.16,.75):0;}
+      }else{
+        throttle=pressed.power?1:0;
+        brake=emergency?1:pressed.brake?0.68:0;
+      }
+      const accel=.95*throttle;
+      const decel=(emergency?4.8:2.15*brake);
+      speed=clamp(speed+(accel-decel-.035)*dt,0,maxSpeed*mphToMps);
+      if(throttle===0&&brake===0)speed=Math.max(0,speed-.07*dt);
+      progress+=speed*dt*simRate;
+      if(target){
+        const dist=routePos[targetIndex]-progress;
+        if(auto&&dist<=1.8&&speed<1.4){arrive();}
+        else if(!auto&&Math.abs(dist)<31&&speed<.48){arrive();}
+        else if(dist< -75){
+          toast("Missed "+target.name+" · Continuing to the next stop");
+          targetIndex++;
+          if(targetIndex>=route.length){completed=true;running=false;$("end-modal").classList.remove("hidden");return;}
+          updateStops();
+        }
+      }
+      if(speed/mphToMps>maxSpeed+.2){
+        setStatus("Overspeed · Reduce power and brake");
+      }
+      updateAudio();
+    }
+
+    function updateHud(){
+      const mph=speed/mphToMps,target=route[targetIndex]||route[route.length-1];
+      $("next-stop").textContent=target?target.name:"End of line";
+      $("route-direction").textContent=(direction==="out"?"Outbound · Government Center → Cleveland Circle":"Inbound · Cleveland Circle → Government Center")+" · "+trainType.replace("type","Type ");
+      $("speed").textContent=String(Math.round(mph));
+      $("speed-card").classList.toggle("over",mph>maxSpeed);
+      $("distance").textContent=Math.max(0,(totalDistance-progress)/1609.34).toFixed(1);
+      $("progress").style.width=clamp(progress/totalDistance*100,0,100)+"%";
+      $("power-value").textContent=throttle>0?"P"+Math.round(throttle*4):"OFF";
+      $("brake-value").textContent=brake>0?(emergency?"EMERGENCY":"B"+Math.round(brake*7)):"RELEASE";
+      $("power-bar").style.width=(throttle*100)+"%";$("brake-bar").style.width=(brake*100)+"%";
+      $("doors-btn").classList.toggle("active",doorsOpen);
+      $("doors-label").textContent=doorsOpen?"CLOSE":"DOORS";
+    }
+
+    function seeded(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+    function poly(points,fill,stroke=null,lw=1){
+      ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+    }
+    function line(x1,y1,x2,y2,color,width=1){
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+    }
+    function drawBuilding(x,base,w,h,seed){
+      const colors=["#65574b","#817365","#5b6b61","#77766d","#8b8172","#4c6258"];
+      const col=colors[Math.floor(seeded(seed)*colors.length)];
+      poly([[x-w/2,base-h],[x+w/2,base-h],[x+w/2,base],[x-w/2,base]],col);
+      poly([[x-w/2,base-h],[x-w/2+5,base-h-5],[x+w/2+5,base-h-5],[x+w/2,base-h]],"#a99a82");
+      const rows=Math.max(2,Math.floor(h/30)),cols=Math.max(2,Math.floor(w/22));
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+        if(seeded(seed+r*17+c*37)>.15){
+          const wx=x-w/2+7+c*(w-14)/cols,wy=base-h+9+r*(h-15)/rows;
+          ctx.fillStyle=weather==="night"?(seeded(seed+r+c)>.52?"#f0c776":"#243b33"):"#b5b8a0";
+          ctx.fillRect(wx,wy,Math.max(3,w/cols*.36),Math.max(5,h/rows*.34));
+        }
+      }
+    }
+    function drawTree(x,base,size,seed){
+      ctx.fillStyle="#342f26";ctx.fillRect(x-2,base-size*.35,4,size*.35);
+      ctx.fillStyle=["#2e6141","#3d7049","#507a4f","#28553b"][Math.floor(seeded(seed)*4)];
+      ctx.beginPath();ctx.arc(x,base-size*.43,size*.38,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(x-size*.18,base-size*.52,size*.27,0,Math.PI*2);ctx.fill();
+    }
+    function drawTunnel(horizon){
+      const grad=ctx.createLinearGradient(0,0,0,horizon+150);grad.addColorStop(0,"#111b18");grad.addColorStop(1,"#25312c");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+      const cx=W/2;
+      ctx.strokeStyle="#45534c";ctx.lineWidth=Math.max(8,W*.018);ctx.beginPath();ctx.moveTo(-W*.08,H);ctx.quadraticCurveTo(cx,horizon*.18,W*1.08,H);ctx.stroke();
+      ctx.strokeStyle="#101815";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-W*.04,H*.84);ctx.quadraticCurveTo(cx,horizon*.16,W*1.04,H*.84);ctx.stroke();
+      for(let i=0;i<7;i++){
+        const t=i/7, y=lerp(horizon*.6,H*.9,t), spread=lerp(W*.09,W*.54,t);
+        line(cx-spread,y,cx+spread,y,"#35433c",Math.max(1,t*3));
+      }
+    }
+    function drawOutdoor(horizon,segment){
+      const night=weather==="night",sky=ctx.createLinearGradient(0,0,0,H*.62);
+      if(night){sky.addColorStop(0,"#101b2c");sky.addColorStop(1,"#6b6658");}
+      else{sky.addColorStop(0,weather==="rain"?"#77888b":weather==="snow"?"#9da8aa":"#79a8b2");sky.addColorStop(1,weather==="rain"?"#b5b5a9":weather==="snow"?"#c7cecc":"#d8c6a7");}
+      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.62);
+      if(!night){ctx.fillStyle="#e0c78f";ctx.beginPath();ctx.arc(W*.78,H*.18,Math.min(W,H)*.045,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle=night?"#38443d":"#576c60";ctx.fillRect(0,horizon,W,H-horizon);
+      const shift=(progress*.035)%160;
+      for(let i=-2;i<9;i++){
+        const x=i*W/6-shift% (W/6),d=seeded(i+40+segment*9),h=H*(.1+d*.19),w=W*(.08+d*.035);
+        drawBuilding(x,horizon+8,w,h,i+segment*18);
+        drawBuilding(W-x,horizon+8,w*.8,h*.82,i+segment*25+5);
+      }
+      // Street, platforms, sidewalks and roadside trees.
+      poly([[W*.31,horizon],[W*.69,horizon],[W*1.1,H],[W*-.1,H]],"#39423d");
+      poly([[W*.22,horizon],[W*.31,horizon],[W*.02,H],[0,H]],"#8b897b");
+      poly([[W*.69,horizon],[W*.78,horizon],[W,H],[W*.98,H]],"#8b897b");
+      line(W*.31,horizon,W*.02,H,"#d3c9a8",2);line(W*.69,horizon,W*.98,H,"#d3c9a8",2);
+      for(let i=0;i<5;i++){
+        const t=(i+((progress*.012)%1))/5, y=lerp(horizon+20,H*.9,t),x1=lerp(W*.23,W*.02,t),x2=lerp(W*.77,W*.98,t),sz=lerp(7,30,t);
+        drawTree(x1,y,sz,segment*23+i);drawTree(x2,y,sz,segment*31+i);
+      }
+      // Parked cars along the curb.
+      for(let i=0;i<4;i++){
+        const t=(i+((progress*.008)%1))/4,y=lerp(horizon+60,H*.86,t),scale=lerp(.18,1.1,t);
+        const x=W*.2-t*W*.17,carW=42*scale,carH=18*scale;
+        ctx.fillStyle=["#7a3932","#4d626d","#9b9a8b"][i%3];ctx.fillRect(x-carW/2,y-carH,carW,carH);
+        ctx.fillStyle="#1a211d";ctx.fillRect(x-carW*.32,y-carH*.7,carW*.64,carH*.38);
+      }
+    }
+    function drawRain(){
+      if(weather!=="rain"&&weather!=="snow")return;
+      ctx.strokeStyle=weather==="rain"?"rgba(215,232,237,.3)":"rgba(255,255,255,.75)";
+      ctx.lineWidth=weather==="rain"?1.2:2;
+      for(let i=0;i<100;i++){
+        const x=seeded(i*17+Math.floor(currentTime*2))*W,y=(seeded(i*31+Math.floor(currentTime*4))*H+currentTime*95*(weather==="snow"?.35:1))%H;
+        line(x,y,x+(weather==="snow"?2:-5),y+(weather==="snow"?8:15),ctx.strokeStyle,ctx.lineWidth);
+      }
+    }
+    function drawTracks(horizon){
+      const cx=W/2,baseY=H*.98;
+      const leftBottom=cx-W*.19,rightBottom=cx+W*.19,leftTop=cx-W*.018,rightTop=cx+W*.018;
+      // Track bed and ballast.
+      poly([[leftTop,horizon+8],[rightTop,horizon+8],[rightBottom,baseY],[leftBottom,baseY]],"#242a27");
+      const offset=(progress*.17)%1;
+      for(let i=0;i<22;i++){
+        const z=(i/22+offset/22)%1,t=z*z,y=lerp(horizon+12,baseY,t),half=lerp(W*.025,W*.2,t);
+        line(cx-half,y,cx+half,y,"#9a9885",lerp(.5,5,t));
+      }
+      line(leftTop,horizon,leftBottom,baseY,"#b7b8ad",Math.max(2,W*.004));
+      line(rightTop,horizon,rightBottom,baseY,"#b7b8ad",Math.max(2,W*.004));
+      line(leftTop-3,horizon,leftBottom-3,baseY,"#454b46",1);
+      line(rightTop+3,horizon,rightBottom+3,baseY,"#454b46",1);
+      // Overhead wire and catenary poles.
+      line(cx,horizon*.43,cx,H*.62,"#27332c",3);
+      line(cx-W*.018,horizon*.52,cx+W*.018,horizon*.52,"#27332c",2);
+      line(cx,horizon*.47,cx,H*.9,"#d1c9a4",2);
+      for(let i=0;i<5;i++){
+        const t=(i+((progress*.012)%1))/5,y=lerp(horizon+20,H*.9,t),x1=lerp(cx-W*.08,cx-W*.42,t),x2=lerp(cx+W*.08,cx+W*.42,t);
+        line(x1,y,x1,y-lerp(8,75,t),"#333d36",lerp(1,4,t));
+        line(x2,y,x2,y-lerp(8,75,t),"#333d36",lerp(1,4,t));
+        line(x1,y-lerp(8,75,t),x1+lerp(4,24,t),y-lerp(9,79,t),"#59665d",lerp(1,3,t));
+      }
+    }
+    function drawStationSign(horizon){
+      if(!route[targetIndex])return;
+      const dist=routePos[targetIndex]-progress;
+      if(dist<0||dist>240)return;
+      const f=1-dist/240,scale=.4+f*.8;
+      const x=W*.72+(1-f)*W*.15,y=horizon+H*.16+(f*H*.25);
+      ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+      ctx.fillStyle="#0c3b24";ctx.fillRect(-82,-27,164,36);ctx.strokeStyle="#d5f4df";ctx.lineWidth=2;ctx.strokeRect(-82,-27,164,36);
+      ctx.fillStyle="#f2f7f1";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText(route[targetIndex].short,0,-4);
+      ctx.restore();
+    }
+    function drawCab(){
+      // Cockpit dashboard frame; varies slightly between historic and newer cars.
+      const modern=trainType!=="type7",base=H*.86;
+      const grad=ctx.createLinearGradient(0,base,0,H);grad.addColorStop(0,"#27332d");grad.addColorStop(.15,modern?"#101b16":"#26312d");grad.addColorStop(1,"#050908");
+      poly([[0,base+8],[W,base+8],[W,H],[0,H]],grad);
+      poly([[0,base+8],[W*.17,base-7],[W*.83,base-7],[W,base+8],[W,H],[0,H]],"#131e18","#48574d",2);
+      // instrument panel
+      ctx.fillStyle="#050c08";ctx.fillRect(W*.28,H*.91,W*.44,H*.09);
+      ctx.fillStyle="#b4d8bf";ctx.font="bold 11px ui-monospace,monospace";ctx.textAlign="center";
+      ctx.fillText("MBTA  ·  GREEN LINE C",W*.5,H*.945);
+      ctx.fillStyle="#48db8d";ctx.font="bold 10px ui-monospace,monospace";ctx.fillText("POWER   "+Math.round(throttle*100)+"%     BRAKE   "+Math.round(brake*100)+"%",W*.5,H*.975);
+      if(camera===1){
+        ctx.fillStyle="#121d17cc";ctx.fillRect(0,0,W,H*.18);
+        ctx.fillStyle="#e5efe7";ctx.font="700 15px system-ui";ctx.textAlign="center";ctx.fillText("WIDE CAB VIEW",W/2,32);
+      }
+      if(camera===2){
+        ctx.fillStyle="#0b120eaa";ctx.fillRect(0,0,W,H);
+        ctx.fillStyle="#f1f8f2";ctx.font="700 12px system-ui";ctx.textAlign="center";ctx.fillText("TRACK VIEW",W/2,32);
+      }
+    }
+    function draw(){
+      const underground=route[targetIndex] ? route[targetIndex].idx<=6 : false;
+      const horizon=H*.39;
+      if(underground)drawTunnel(horizon);else drawOutdoor(horizon,route[targetIndex]?.idx||0);
+      // Platform lamps and station edge appear as the trolley nears a stop.
+      drawTracks(horizon);
+      if(route[targetIndex]&&route[targetIndex].idx===6){
+        const d=routePos[targetIndex]-progress;
+        if(d<300&&d>0){ctx.fillStyle="#d2c7a0";ctx.fillRect(0,horizon+H*.15,W*.08,H*.48);ctx.fillRect(W*.92,horizon+H*.15,W*.08,H*.48);}
+      }
+      drawStationSign(horizon);drawRain();drawCab();
+    }
+    function loop(ts){
+      if(!running||paused||completed)return;
+      const dt=Math.min((ts-lastFrame)/1000,.05);lastFrame=ts;
+      physics(dt);draw();updateHud();
+      if(running&&!paused&&!completed)requestAnimationFrame(loop);
+    }
+    // Paint an idle scene behind the opening card.
+    function idle(){
+      if(running)return;
+      drawIdleBackground();
+      requestAnimationFrame(idle);
+    }
+    function drawIdleBackground(){
+      const saveProgress=progress,saveSpeed=speed,saveTime=currentTime;
+      progress=0;speed=0;currentTime=0;
+      const fakeRoute=route.length?route:STATIONS;const fakeTarget=targetIndex;
+      if(!route.length){route=fakeRoute;targetIndex=1;}
+      draw();
+      if(!saveProgress&&!saveSpeed&&!saveTime){}
+      targetIndex=fakeTarget;progress=saveProgress;speed=saveSpeed;currentTime=saveTime;
+    }
+    makeRoute();idle();
+  })();
+  </script>
+</body>
+</html>
