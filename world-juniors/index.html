@@ -6,10 +6,10 @@
 <title>2026 World Juniors | Schedule</title>
 <style>
 :root{--navy:#f5f8fc;--panel:#ffffff;--panel2:#eef4fb;--ice:#172b45;--muted:#667b94;--blue:#176fc1;--red:#c93448;--gold:#986300;--line:#d8e2ee}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#ffffff;color:var(--ice);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:none;opacity:0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#071d49;color:var(--ice);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,rgba(5,22,58,.72),rgba(5,22,58,.88)),url("https://storage.allsportdb.com/orig/comp/e4236ea2-9369-4458-8af3-21757723c924") center 18%/cover fixed no-repeat;opacity:1}
 a{color:inherit}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
-header{position:sticky;top:0;z-index:5;background:#ffffff;border-bottom:1px solid #dce5ef;backdrop-filter:blur(16px)}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);border-bottom:1px solid #dce5ef;backdrop-filter:blur(16px)}
 .nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.04em}.brandmark{width:35px;height:35px;border-radius:10px;background:linear-gradient(145deg,#176fc1,#8fcaff);color:white;display:grid;place-items:center;font-weight:1000;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em}.navlinks{display:flex;gap:8px}.navlinks a{font-size:13px;text-decoration:none;color:#526982;padding:9px 13px;border-radius:9px}.navlinks a:hover{background:#edf4fb;color:#17395c}
 .hero{padding:62px 0 30px}.eyebrow{color:#176fc1;font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,68px);line-height:.98;letter-spacing:-.055em;margin:12px 0 13px;color:#142b45}.hero h1 span{color:#247bc7}.sub{color:#61758c;font-size:16px;max-width:650px;margin:0}.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}.pill{border:1px solid #d6e2ef;background:#fff;border-radius:999px;padding:7px 12px;color:#506780;font-size:12px}.pill b{color:#1d3b5b}
 .section{padding:20px 0 34px;scroll-margin-top:86px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}.section h2{font-size:23px;letter-spacing:-.03em;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
@@ -24,14 +24,14 @@ footer{border-top:1px solid #dce5ef;padding:22px 0 35px;color:#75899e;font-size:
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><div class="brand"><div class="brandmark">IIHF</div><div>WORLD JUNIORS<small>2027 · CANADA</small></div></div><nav class="navlinks"><a href="#schedule">Schedule</a><a href="#groups">Groups</a></nav></div></header>
+<header><div class="wrap nav"><div class="brand"><div class="brandmark">IIHF</div><div>WORLD JUNIORS<small>2027 · CANADA</small></div></div><nav class="navlinks"><a href="#schedule">Schedule</a><a href="#groups">Groups</a><a href="standings.html">Standings</a></nav></div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">International Ice Hockey Federation</div><h1>2026<br><span>WORLD JUNIORS</span></h1><p class="sub">Follow the 2026 IIHF World Junior Championship schedule. All game times are displayed in Eastern Time.</p><div class="hero-meta"><span class="pill">📍 <b>Edmonton & Red Deer</b></span><span class="pill">DEC 26, 2026 — JAN 5, 2027</span><span class="pill">All times Eastern (ET)</span></div></section>
-<section class="section" id="schedule"><div class="section-head"><div><h2>Full tournament schedule</h2><p>Local Eastern Time (ET) · preliminary round through medal games</p></div></div>
+<section class="hero" style="background:rgba(255,255,255,.94);padding:34px;border-radius:20px;margin-top:24px"><div class="eyebrow">International Ice Hockey Federation</div><h1>2026<br><span>WORLD JUNIORS</span></h1><p class="sub">Follow the 2026 IIHF World Junior Championship schedule. All game times are displayed in Eastern Time.</p><div class="hero-meta"><span class="pill">📍 <b>Edmonton & Red Deer</b></span><span class="pill">DEC 26, 2026 — JAN 5, 2027</span><span class="pill">All times Eastern (ET)</span></div></section>
+<section class="section" id="schedule" style="background:rgba(255,255,255,.95);padding:24px;border-radius:18px"><div class="section-head"><div><h2>Full tournament schedule</h2><p>Local Eastern Time (ET) · preliminary round through medal games</p></div></div>
 <div class="filters" role="group" aria-label="Filter schedule"><button class="filter active" data-filter="all">All games</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="results">Past games</button></div>
 <div id="schedule-list"></div>
 </section>
-<section class="section" id="groups"><div class="section-head"><div><h2>Know the groups</h2><p>Ten nations. Two groups. One world champion.</p></div></div><div class="groups"><div class="group"><h3>GROUP A</h3><div class="teams"><span class="teamtag">🇺🇸 United States</span><span class="teamtag">🇫🇮 Finland</span><span class="teamtag">🇸🇪 Sweden</span><span class="teamtag">🇸🇰 Slovakia</span><span class="teamtag">🇩🇪 Germany</span></div></div><div class="group"><h3>GROUP B</h3><div class="teams"><span class="teamtag">🇨🇦 Canada</span><span class="teamtag">🇨🇿 Czechia</span><span class="teamtag">🇨🇭 Switzerland</span><span class="teamtag">🇳🇴 Norway</span><span class="teamtag">🇱🇻 Latvia</span></div></div></div></section>
+<section class="section" id="groups" style="background:rgba(255,255,255,.95);padding:24px;border-radius:18px"><div class="section-head"><div><h2>Know the groups</h2><p>Ten nations. Two groups. One world champion.</p></div></div><div class="groups"><div class="group"><h3>GROUP A</h3><div class="teams"><span class="teamtag">🇺🇸 United States</span><span class="teamtag">🇫🇮 Finland</span><span class="teamtag">🇸🇪 Sweden</span><span class="teamtag">🇸🇰 Slovakia</span><span class="teamtag">🇩🇪 Germany</span></div></div><div class="group"><h3>GROUP B</h3><div class="teams"><span class="teamtag">🇨🇦 Canada</span><span class="teamtag">🇨🇿 Czechia</span><span class="teamtag">🇨🇭 Switzerland</span><span class="teamtag">🇳🇴 Norway</span><span class="teamtag">🇱🇻 Latvia</span></div></div></div></section>
 </main>
 <footer><div class="wrap footerrow"><span>Unofficial fan-made tournament schedule · Not affiliated with the IIHF.</span><span>Schedule source: <a href="https://www.iihf.com/tournaments/2027/iihf-world-junior-championship-2027/games" target="_blank" rel="noopener">IIHF.com</a> · Times shown in Eastern Time.</span></div></footer>
 <script>
@@ -89,6 +89,8 @@ function render(filter='all'){
 }
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.filter)}));
 render();
+async function syncFinalScores(){try{const r=await fetch('data/results.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();games.forEach(g=>{const x=d.results&&d.results[g[3]+'-'+g[6]];if(x&&x.status==='FINAL'){g[10]=x.homeScore+'–'+x.awayScore+(x.overtime?' OT':'');g[11]='final';}});render(document.querySelector('.filter.active')?.dataset.filter||'all');}catch(e){console.warn(e)}}
+syncFinalScores();setInterval(syncFinalScores,60000);
 
 </script>
 </body></html>
