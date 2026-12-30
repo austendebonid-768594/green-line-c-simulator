@@ -80,7 +80,7 @@ function render(filter='all'){
  games.filter(g=>filter==='all'||(filter==='upcoming'?g[11]==='upcoming':g[11]!=='upcoming')).forEach(g=>{
   if(g[0]!==current){current=g[0];const h=document.createElement('div');h.className='day';h.textContent=current;root.append(h)}
   const row=document.createElement('div');row.className='schedule-row';
-  const result=g[11]==='upcoming'?'Scheduled':'Played';
+  const result=g[11]==='upcoming'?'Scheduled':'FINAL · '+g[10];
   row.innerHTML='<div class="time">'+oneHourEarlier(g[1])+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result">'+result+'</div>';
   root.append(row);
  });
