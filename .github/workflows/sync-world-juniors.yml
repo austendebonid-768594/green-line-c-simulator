@@ -1,5 +1,9 @@
 name: Sync IIHF World Juniors
 on:
+  push:
+    paths:
+      - "world-juniors/sync_iihf.py"
+      - ".github/workflows/sync-world-juniors.yml"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
