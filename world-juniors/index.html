@@ -81,7 +81,9 @@ function render(filter='all'){
   if(g[0]!==current){current=g[0];const h=document.createElement('div');h.className='day';h.textContent=current;root.append(h)}
   const row=document.createElement('div');row.className='schedule-row';
   const result=g[11]==='upcoming'?'Scheduled':'FINAL · '+g[10];
-  row.innerHTML='<div class="time">'+oneHourEarlier(g[1])+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result">'+result+'</div>';
+  const winner=g[11]==='upcoming'?'':(parseInt(g[10])>0?'': '');
+  const parts=g[10].split(/–|-/);const homeScore=parseInt(parts[0],10),awayScore=parseInt(parts[1],10);const winningTeam=g[11]==='upcoming'?'':(homeScore>awayScore?g[2]:awayScore>homeScore?g[5]:'Tied');
+  row.innerHTML='<div class="time">'+oneHourEarlier(g[1])+'</div><div><div class="fixture"><span>'+g[4]+' '+g[2]+' ('+g[3]+')</span><span class="vs">VS</span><span>'+g[7]+' '+g[5]+' ('+g[6]+')</span></div><div class="detail" style="text-align:left;margin-top:3px">'+g[8]+' · '+g[9]+'</div></div><div class="result '+(g[11]==='upcoming'?'':'final')+'">'+(g[11]==='upcoming'?'Scheduled':(winningTeam==='Tied'?'TIE':winningTeam+' won · '+g[10]))+'</div>';
   root.append(row);
  });
 }
