@@ -1,0 +1,38 @@
+name: Sync IIHF World Juniors
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: iihf-world-juniors-sync
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parser
+        run: pip install requests beautifulsoup4
+      - name: Fetch official IIHF data
+        run: python world-juniors/sync_iihf.py
+      - name: Publish data to GitHub Pages branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --branch gh-pages https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git pages
+          mkdir -p pages/world-juniors/data
+          cp out/data/*.json pages/world-juniors/data/
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add world-juniors/data
+          if git diff --cached --quiet; then echo "No IIHF data changes"; exit 0; fi
+          git commit -m "Sync official IIHF standings and final scores"
+          git push
