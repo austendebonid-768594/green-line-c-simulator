@@ -25,7 +25,13 @@ for node in g.find_all(["a","li","div"]):
  if m:
   home,hs,ot,as_,away=m.groups()
   results[home+"-"+away]={"home":home,"away":away,"homeScore":int(hs),"awayScore":int(as_),"overtime":bool(ot),"status":"FINAL"}
-payload={"updatedAt":datetime.now(timezone.utc).isoformat(),"results":results}
+medal={}
+for node in g.find_all("a"):
+ txt=" ".join(node.get_text(" ",strip=True).split())
+ codes=re.findall(r"\\b(?:CAN|CZE|SUI|NOR|LAT|USA|FIN|SWE|SVK|GER)\\b",txt)
+ if "Gold Medal Game" in txt and len(codes)>=2: medal["gold"]=codes[-2:]
+ if "Bronze Medal Game" in txt and len(codes)>=2: medal["bronze"]=codes[-2:]
+payload={"updatedAt":datetime.now(timezone.utc).isoformat(),"results":results,"medalGames":medal}
 import os
 os.makedirs("out/data",exist_ok=True)
 with open("out/data/standings.json","w") as f: json.dump(groups,f,ensure_ascii=False,indent=2)
